@@ -27,28 +27,49 @@ import AdaptationReviewCard from '../components/AdaptationReviewCard'
 
 import { getReviews, postReview } from '../utils/api/reviews.js'
 
-export default function Home() {
-  const [reviews, setReviews] = useState([])
+export async function getServerSideProps(context) {
+  const reviews = await getReviews();
+  console.log(reviews); // Look in the terminal window
+  return {
+    props: {
+      reviews: reviews
+    },
+  };
+}
+
+import { useRouter } from 'next/router';
+
+export default function Home(props) {
+  const router = useRouter(); // 
+  console.log(props);
+  const { reviews } = props; // Unpack the server-side props that we received
+  // const [reviews, setReviews] = useState([])
   const [title, setTitle] = useState("")
   const [comments, setComments] = useState("")
   const [rating, setRating] = useState(0)
 
+  const refreshData = () => {
+    // We're "refreshing" in the sense that we will "navigate" to the page we're on
+    router.replace(router.asPath); 
+  }
   // on the client side, our function will fetch
   // all of our reviews on loading of the page.
-  useEffect(()=> {
-    loadAllReviews()
-  }, [])
+  // useEffect(()=> {
+  //   loadAllReviews()
+  // }, [])
 
   // for debugging "reviews" purposes only
-  useEffect(()=> {
-    console.log(reviews)
-  }, [reviews])
+  // useEffect(()=> {
+  //   console.log(reviews)
+  // }, [reviews])
 
-  const deleteReviewItem = (deleteReviewId) => {
-    let allReviews = reviews.filter((review)=> {
-      return review.id !== deleteReviewId
-    })
-    setReviews(allReviews)
+  const deleteReviewItem = () => {
+    // When we delete a review item, we need our page to show
+    // the updated list of reviews. Since we're getting those
+    // reviews from the getServerSideProps(), we need to fake
+    // a refreshing of the page (the route) to trigger server
+    // side code to run once more to give us our data
+    refreshData();
   }
 
   const handleSubmit = (event) => {
@@ -58,15 +79,16 @@ export default function Home() {
         comment: comments,
         rating
       }).then((data)=> {
-        setReviews([data, ...reviews])
+        // setReviews([data, ...reviews])
+        refreshData();
       })
   }
 
-  const loadAllReviews = () => {
-    getReviews().then((data)=> {
-      setReviews(data)
-    })
-  }
+  // const loadAllReviews = () => {
+  //   getReviews().then((data)=> {
+  //     setReviews(data)
+  //   })
+  // }
 
   return (
     <div>
@@ -154,7 +176,7 @@ export default function Home() {
               pb: 2,
             }}
           >
-          {reviews.map((adaptation, index)=> {
+          {props.reviews.map((adaptation, index)=> {
             return <AdaptationReviewCard
                 key={index}
                 id={adaptation.id}
