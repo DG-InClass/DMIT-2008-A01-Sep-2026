@@ -6,7 +6,7 @@ export default function Byline({author, githubUserName}) {
         <span>by {author}</span>
         {
             githubUserName &&
-            <a href={href}>GitHub Profile</a>
+            <a href={href} target="_blank">GitHub Profile</a>
         }
     </>
 }
