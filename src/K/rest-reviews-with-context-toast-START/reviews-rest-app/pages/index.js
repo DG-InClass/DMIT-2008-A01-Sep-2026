@@ -1,4 +1,4 @@
-import {useState, useEffect } from 'react'
+import {useState, useEffect, useContext } from 'react'
 
 import Container from '@mui/material/Container';
 
@@ -9,8 +9,12 @@ import SEO from '../components/SEO'
 
 import { getReviews } from '../utils/api/reviews'
 
+import { AppNotificationContext } from '../state/AppNotification';
+
 export default function Home() {
   const [reviews, setReviews] = useState([])
+
+  const { showNotification } = useContext(AppNotificationContext);
   
   useEffect(()=> {
     loadAllReviews()
@@ -26,6 +30,11 @@ export default function Home() {
   const loadAllReviews = () => {
     getReviews().then((data)=> {
       setReviews(data)
+      // display the notification
+      showNotification({
+        message: 'Loaded reviews successfully',
+        severity: 'info'
+      });
     })
   }
 
